@@ -2,6 +2,7 @@
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
 import FailureAnalysis from "./pages/FailureAnalysis";
+import RiskPredictions from "./pages/RiskPredictions";
 import "./App.css";
 
 export default function App() {
@@ -14,11 +15,13 @@ export default function App() {
         <Topbar activePage={activePage} />
         {activePage === "Failure Analysis" ? (
           <FailureAnalysis />
+        ) : activePage === "Risk Predictions" ? (
+          <RiskPredictions />
         ) : (
           <section className="page-content">
             <div className="placeholder-panel">
               <h2>{activePage}</h2>
-              <p>This page is coming soon. We are building your three assigned modules.</p>
+              <p>This page is coming soon. We are building your assigned modules.</p>
             </div>
           </section>
         )}
