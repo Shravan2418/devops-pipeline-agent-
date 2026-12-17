@@ -1,5 +1,6 @@
 ﻿# Node.js dependencies
 node_modules/
+**/node_modules/
 
 # Environment secrets
 .env
@@ -13,3 +14,9 @@ npm-debug.log*
 # Test and build output
 coverage/
 dist/
+build/
+
+# Operating system and editor files
+.DS_Store
+.vscode/
+.idea/

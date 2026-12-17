@@ -1,44 +1,61 @@
-﻿import 'dotenv/config';
-import pg from 'pg';
+import "dotenv/config";
+import pg from "pg";
 
 const { Pool } = pg;
 
-const requiredVariables = [
-    'DB_HOST',
-    'DB_NAME',
-    'DB_USER',
-    'DB_PASSWORD'
-];
+// Support both authentication (DB_*) and pipeline (PG*) settings.
+const host = process.env.DB_HOST || process.env.PGHOST || "127.0.0.1";
+const port = Number(process.env.DB_PORT || process.env.PGPORT || 5432);
+const database = process.env.DB_NAME || process.env.PGDATABASE;
+const user = process.env.DB_USER || process.env.PGUSER;
+const password = process.env.DB_PASSWORD || process.env.PGPASSWORD;
 
-const missingVariables = requiredVariables.filter(
-    (name) => !process.env[name]
-);
+// Validate database configuration.
+const missingVariables = [];
+
+if (!database) missingVariables.push("DB_NAME or PGDATABASE");
+if (!user) missingVariables.push("DB_USER or PGUSER");
+if (!password) missingVariables.push("DB_PASSWORD or PGPASSWORD");
 
 if (missingVariables.length > 0) {
     throw new Error(
-        `Missing environment variables: ${missingVariables.join(', ')}`
+        `Missing PostgreSQL configuration: ${missingVariables.join(", ")}`
     );
 }
 
-const port = Number(process.env.DB_PORT || 5432);
-
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error('Invalid PostgreSQL port configuration.');
+    throw new Error("Invalid PostgreSQL port configuration.");
 }
 
+// Create one shared PostgreSQL connection pool.
 const pool = new Pool({
-    host: process.env.DB_HOST,
+    host,
     port,
-    database: process.env.DB_NAME,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
+    database,
+    user,
+    password,
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000
 });
 
-pool.on('error', (error) => {
-    console.error('Unexpected PostgreSQL pool error:', error.message);
+// Handle unexpected connection errors.
+pool.on("error", (error) => {
+    console.error("Unexpected PostgreSQL pool error:", error.message);
 });
 
+// Test database connectivity.
+export const testDatabaseConnection = async () => {
+    const result = await pool.query(`
+        SELECT
+            current_database() AS database,
+            current_user AS username,
+            NOW() AS connected_at
+    `);
+
+    return result.rows[0];
+};
+
+// Support both import styles.
+export { pool };
 export default pool;

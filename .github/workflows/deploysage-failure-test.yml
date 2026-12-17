@@ -1,0 +1,22 @@
+﻿name: DeploySage Failure Simulation
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - ".github/workflows/deploysage-failure-test.yml"
+
+  workflow_dispatch:
+
+jobs:
+  simulate-failure:
+    name: Simulated Failure
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate harmless test failure
+        run: |
+          echo "DeploySage controlled failure test"
+          echo "Intentional test error: simulated dependency conflict."
+          exit 1
