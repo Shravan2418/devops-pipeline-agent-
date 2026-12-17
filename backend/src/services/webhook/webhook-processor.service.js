@@ -1,10 +1,14 @@
-import {
+﻿import {
     getWorkflowJobs
 } from "../github/workflow-job.service.js";
 
 import {
-    getWorkflowJobLogs
-} from "../github/workflow-log.service.js";
+    syncPipelineRunFromWebhook
+} from "../pipeline/pipeline-webhook-sync.service.js";
+
+import {
+    analyzePipelineJobFailure
+} from "../failure-analysis/failure-analysis.service.js";
 
 const FAILURE_CONCLUSIONS = new Set([
     "failure",
@@ -13,21 +17,12 @@ const FAILURE_CONCLUSIONS = new Set([
     "action_required"
 ]);
 
-const MAX_LOG_CHARS = 40000;
 const MAX_FAILED_JOBS = 10;
 
-/**
- * Validate and extract repository owner and name.
- */
 const parseRepository = (repository) => {
     const parts = repository?.split("/");
 
-    if (
-        !parts ||
-        parts.length !== 2 ||
-        !parts[0] ||
-        !parts[1]
-    ) {
+    if (!parts || parts.length !== 2 || !parts[0] || !parts[1]) {
         throw new Error("Invalid repository format.");
     }
 
@@ -37,67 +32,19 @@ const parseRepository = (repository) => {
     };
 };
 
-/**
- * Redact common credentials before saving workflow logs.
- */
-const sanitizeLogs = (logText) => {
-    let sanitized = String(logText || "");
+const isCompletedEvent = (event) => (
+    event.action === "completed" ||
+    event.eventData?.status === "completed"
+);
 
-    sanitized = sanitized
-        .replace(
-            /\bgithub_pat_[A-Za-z0-9_]+\b/g,
-            "[REDACTED_GITHUB_TOKEN]"
-        )
-        .replace(
-            /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/g,
-            "[REDACTED_GITHUB_TOKEN]"
-        )
-        .replace(
-            /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi,
-            "Bearer [REDACTED]"
-        )
-        .replace(
-            /\b(password|passwd|token|secret|api[_-]?key)(\s*[:=]\s*)(["']?)[^\s"'`,;]+/gi,
-            "$1$2[REDACTED]"
-        );
-
-    const truncated = sanitized.length > MAX_LOG_CHARS;
-
-    if (truncated) {
-        sanitized = sanitized.slice(0, MAX_LOG_CHARS);
-    }
-
-    return {
-        logText: sanitized,
-        truncated
-    };
-};
-
-/**
- * Check whether a webhook represents a completed event.
- */
-const isCompletedEvent = (event) => {
-    return (
-        event.action === "completed" ||
-        event.eventData?.status === "completed"
-    );
-};
-
-/**
- * Process a GitHub webhook event.
- * This service retrieves workflow details and prepares failure data.
- * AI analysis is intentionally handled by a separate module.
- */
 export const processGithubWebhookEvent = async (event) => {
     if (!event?.id || !event?.eventName || !event?.repository) {
         throw new Error("Invalid webhook event supplied to processor.");
     }
 
     const { owner, repo } = parseRepository(event.repository);
-
     const eventData = event.eventData || {};
 
-    // Ignore events that do not represent completed workflows or jobs.
     if (!isCompletedEvent(event)) {
         return {
             eventId: event.id,
@@ -108,7 +55,6 @@ export const processGithubWebhookEvent = async (event) => {
         };
     }
 
-    // Handle workflow_run events.
     if (event.eventName === "workflow_run") {
         const runId = eventData.runId;
 
@@ -116,53 +62,48 @@ export const processGithubWebhookEvent = async (event) => {
             throw new Error("Workflow run ID is missing.");
         }
 
-        const runConclusion = eventData.conclusion;
-
-        // Successful or non-failure conclusions need no failure logs.
-        if (!FAILURE_CONCLUSIONS.has(runConclusion)) {
-            return {
-                eventId: event.id,
-                eventName: event.eventName,
-                repository: event.repository,
-                runId,
-                workflowName: eventData.workflowName,
-                conclusion: runConclusion,
-                ignored: false,
-                failureDetected: false,
-                failedJobCount: 0,
-                failedJobs: [],
-                message: "Workflow completed without a failure conclusion."
-            };
-        }
-
-        const jobs = await getWorkflowJobs(
+        const pipelineSync = await syncPipelineRunFromWebhook(
             owner,
             repo,
             runId
         );
 
-        const failedJobs = jobs.filter((job) =>
+        const conclusion = eventData.conclusion;
+
+        if (!FAILURE_CONCLUSIONS.has(conclusion)) {
+            return {
+                eventId: event.id,
+                eventName: event.eventName,
+                repository: event.repository,
+                runId,
+                conclusion,
+                failureDetected: false,
+                pipelineSync,
+                analyses: []
+            };
+        }
+
+        const jobs = await getWorkflowJobs(owner, repo, runId);
+
+        const failedJobs = jobs.filter(job =>
             FAILURE_CONCLUSIONS.has(job.conclusion)
         );
 
-        const failedJobsWithLogs = [];
+        const analyses = [];
 
-        // Retrieve logs only for failed jobs.
         for (const job of failedJobs.slice(0, MAX_FAILED_JOBS)) {
-            const logs = await getWorkflowJobLogs(
-                owner,
-                repo,
-                job.jobId
+            const result = await analyzePipelineJobFailure(
+                pipelineSync.localRunId,
+                Number(job.jobId),
+                { skipIfCompleted: true }
             );
 
-            const sanitized = sanitizeLogs(logs.logText);
-
-            failedJobsWithLogs.push({
+            analyses.push({
                 jobId: job.jobId,
                 jobName: job.name,
                 conclusion: job.conclusion,
-                logText: sanitized.logText,
-                logsTruncated: sanitized.truncated
+                analysis: result.analysis,
+                skipped: result.skipped || false
             });
         }
 
@@ -171,24 +112,16 @@ export const processGithubWebhookEvent = async (event) => {
             eventName: event.eventName,
             repository: event.repository,
             runId,
-            workflowName: eventData.workflowName,
-            conclusion: runConclusion,
-            ignored: false,
+            conclusion,
             failureDetected: true,
+            pipelineSync,
             totalJobCount: jobs.length,
             failedJobCount: failedJobs.length,
-            logsCapturedFor: failedJobsWithLogs.length,
-            jobs: jobs.map((job) => ({
-                jobId: job.jobId,
-                name: job.name,
-                status: job.status,
-                conclusion: job.conclusion
-            })),
-            failedJobs: failedJobsWithLogs
+            analysesCompleted: analyses.length,
+            analyses
         };
     }
 
-    // Handle individual workflow_job events.
     if (event.eventName === "workflow_job") {
         const jobId = eventData.jobId;
         const runId = eventData.runId;
@@ -198,6 +131,12 @@ export const processGithubWebhookEvent = async (event) => {
             throw new Error("Workflow job ID or run ID is missing.");
         }
 
+        const pipelineSync = await syncPipelineRunFromWebhook(
+            owner,
+            repo,
+            runId
+        );
+
         if (!FAILURE_CONCLUSIONS.has(conclusion)) {
             return {
                 eventId: event.id,
@@ -205,43 +144,30 @@ export const processGithubWebhookEvent = async (event) => {
                 repository: event.repository,
                 runId,
                 jobId,
-                jobName: eventData.jobName,
                 conclusion,
-                ignored: false,
                 failureDetected: false,
-                failedJobs: [],
-                message: "Job completed without a failure conclusion."
+                pipelineSync
             };
         }
 
-        const logs = await getWorkflowJobLogs(
-            owner,
-            repo,
-            jobId
+        const result = await analyzePipelineJobFailure(
+            pipelineSync.localRunId,
+            Number(jobId),
+            { skipIfCompleted: true }
         );
-
-        const sanitized = sanitizeLogs(logs.logText);
 
         return {
             eventId: event.id,
             eventName: event.eventName,
             repository: event.repository,
             runId,
+            jobId,
+            pipelineSync,
             failureDetected: true,
-            failedJobCount: 1,
-            failedJobs: [
-                {
-                    jobId,
-                    jobName: eventData.jobName || logs.jobName,
-                    conclusion,
-                    logText: sanitized.logText,
-                    logsTruncated: sanitized.truncated
-                }
-            ]
+            analysis: result.analysis,
+            analysisSkipped: result.skipped || false
         };
     }
 
-    throw new Error(
-        `Unsupported webhook event: ${event.eventName}`
-    );
+    throw new Error(`Unsupported GitHub event: ${event.eventName}`);
 };

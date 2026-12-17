@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
@@ -6,6 +6,9 @@ import helmet from "helmet";
 
 import githubRoutes from "./routes/github.routes.js";
 import webhookRoutes from "./routes/webhook.routes.js";
+
+import pipelineRoutes from "./routes/pipeline.routes.js";
+import failureAnalysisRoutes from "./routes/failure-analysis.routes.js";
 
 import {
     startWebhookWorker,
@@ -35,6 +38,8 @@ app.use(express.json({ limit: "1mb" }));
 
 // GitHub integration APIs.
 app.use("/api/github", githubRoutes);
+app.use("/api/pipelines", pipelineRoutes);
+app.use("/api/failure-analysis", failureAnalysisRoutes);
 
 // Health check.
 app.get("/api/health", (req, res) => {
