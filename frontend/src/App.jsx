@@ -92,7 +92,7 @@ export default function App() {
 
       case "Settings":
         return (
-          <Settings onThemeChange={handleNavigation} />
+          <Settings />
         );
 
       default:
