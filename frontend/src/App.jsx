@@ -2,7 +2,7 @@
 
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
-
+import Infrastructure from "./pages/Infrastructure";
 import FailureAnalysis from "./pages/FailureAnalysis";
 import RiskPredictions from "./pages/RiskPredictions";
 import ApprovalsActions from "./pages/ApprovalsActions";
@@ -41,6 +41,9 @@ export default function App() {
 
       case "Risk Predictions":
         return <RiskPredictions />;
+
+      case "Infrastructure":
+        return <Infrastructure onNavigate={setActivePage} />;
 
       case "Approvals & Actions":
         return <ApprovalsActions />;
