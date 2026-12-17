@@ -20,8 +20,6 @@ import {
   TrendingUp,
   Zap,
   RefreshCw,
-  Bell,
-  User,
   ChevronDown,
   LogOut,
   X,
@@ -683,30 +681,19 @@ export default function Dashboard({
         }
       }}
     >
-      {/* HEADER */}
+      {/* DASHBOARD ACTIONS — page title and account controls live in the global topbar */}
 
-      <header className="dashboard-main-header">
-        <div>
-          <h1>Dashboard</h1>
-
-          <p>
-            Monitor pipeline health, analyze failures, learn from
-            past deployments, and take action with confidence.
-          </p>
-        </div>
-
+      <div className="dashboard-main-header">
         <div className="dashboard-header-actions">
-
           {/* REPOSITORY SELECTOR */}
-
           <div className="dashboard-dropdown-wrap">
             <button
               className="repository-selector"
+              type="button"
               onClick={() =>
-                setOpenMenu(
-                  openMenu === "repo" ? "" : "repo"
-                )
+                setOpenMenu(openMenu === "repo" ? "" : "repo")
               }
+              aria-expanded={openMenu === "repo"}
             >
               <GitBranch size={17} />
               {repository}
@@ -715,22 +702,17 @@ export default function Dashboard({
 
             {openMenu === "repo" && (
               <div className="dashboard-dropdown">
-                <strong className="dropdown-heading">
-                  Select Repository
-                </strong>
-
+                <strong className="dropdown-heading">Select Repository</strong>
                 {repositories.map((repo) => (
                   <button
+                    type="button"
                     key={repo}
                     onClick={() => {
                       setRepository(repo);
                       closeMenu();
                     }}
                   >
-                    {repo === repository && (
-                      <CheckCircle2 size={14} />
-                    )}
-
+                    {repo === repository && <CheckCircle2 size={14} />}
                     {repo}
                   </button>
                 ))}
@@ -739,134 +721,29 @@ export default function Dashboard({
           </div>
 
           {/* GITHUB STATUS */}
-
           <button
             className="github-connected"
+            type="button"
             onClick={() => setPopup("github")}
           >
             <CheckCircle2 size={16} />
             GitHub Connected
           </button>
 
-          {/* NOTIFICATIONS */}
-
-          <div className="dashboard-dropdown-wrap">
-            <button
-              className="header-icon-button"
-              aria-label="Notifications"
-              onClick={() =>
-                setOpenMenu(
-                  openMenu === "notifications"
-                    ? ""
-                    : "notifications"
-                )
-              }
-            >
-              <Bell size={21} />
-              <span className="notification-dot" />
-            </button>
-
-            {openMenu === "notifications" && (
-              <div className="dashboard-dropdown notification-dropdown">
-                <strong className="dropdown-heading">
-                  Notifications
-                </strong>
-
-                <div className="notification-item">
-                  <AlertTriangle size={17} />
-                  <span>
-                    4 deployment risk alerts need review.
-                  </span>
-                </div>
-
-                <div className="notification-item">
-                  <XCircle size={17} />
-                  <span>
-                    Backend build failed recently.
-                  </span>
-                </div>
-
-                <div className="notification-item">
-                  <CheckCircle2 size={17} />
-                  <span>
-                    Latest staging deployment succeeded.
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* ADMIN PROFILE */}
-
-          <div className="dashboard-dropdown-wrap">
-            <button
-              className="profile-avatar"
-              aria-label="Admin profile"
-              onClick={() =>
-                setOpenMenu(
-                  openMenu === "profile" ? "" : "profile"
-                )
-              }
-            >
-              A
-            </button>
-
-            {openMenu === "profile" && (
-              <div className="dashboard-dropdown profile-dropdown">
-                <div className="profile-dropdown-header">
-                  <div className="profile-avatar-small">
-                    A
-                  </div>
-
-                  <div>
-                    <strong>Admin</strong>
-                    <span>Project Lead</span>
-                  </div>
-                </div>
-
-                <div className="profile-dropdown-divider" />
-
-                <button
-                  onClick={() => {
-                    closeMenu();
-                    onNavigate("Settings");
-                  }}
-                >
-                  <User size={16} />
-                  Account Settings
-                </button>
-
-                <button
-                  className="signout-option"
-                  onClick={() => {
-                    closeMenu();
-                    setPopup("signout");
-                  }}
-                >
-                  <LogOut size={16} />
-                  Sign out
-                </button>
-              </div>
-            )}
-          </div>
+          {/* REFRESH DASHBOARD */}
+          <button
+            className="dashboard-refresh-action"
+            type="button"
+            onClick={refreshDashboard}
+            disabled={refreshing}
+          >
+            <RefreshCw
+              size={14}
+              className={refreshing ? "refresh-spinning" : ""}
+            />
+            {refreshing ? "Refreshing..." : "Refresh dashboard"}
+          </button>
         </div>
-      </header>
-
-      {/* REFRESH */}
-
-      <div className="dashboard-refresh-row">
-        <button
-          className="dashboard-refresh-action"
-          onClick={refreshDashboard}
-          disabled={refreshing}
-        >
-          <RefreshCw
-            size={14}
-            className={refreshing ? "refresh-spinning" : ""}
-          />
-
-          {refreshing ? "Refreshing..." : "Refresh dashboard"}
-        </button>
       </div>
 
       {/* OVERVIEW */}

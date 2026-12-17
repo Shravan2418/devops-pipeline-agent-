@@ -1,7 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import {
   Bell,
-  Search,
   UserCircle,
   ChevronDown,
   User,
@@ -60,16 +59,6 @@ export default function Topbar({
         </div>
 
         <div className="topbar-actions">
-          <div className="search-box">
-            <Search size={17} />
-            <input
-              type="text"
-              placeholder="Search anything..."
-              aria-label="Search"
-            />
-            <span>Ctrl K</span>
-          </div>
-
           <button
             type="button"
             className="icon-button"
@@ -83,26 +72,20 @@ export default function Topbar({
           <div className="profile-menu-container" ref={menuRef}>
             <button
               type="button"
-              className={`profile-menu ${
-                menuOpen ? "profile-menu-active" : ""
-              }`}
+              className={`profile-menu ${menuOpen ? "profile-menu-active" : ""}`}
               onClick={() => setMenuOpen((previous) => !previous)}
               aria-expanded={menuOpen}
               aria-haspopup="true"
               aria-label="Open admin menu"
             >
               <UserCircle size={30} />
-
               <span className="profile-menu-details">
                 <strong>Admin</strong>
                 <small>Project Lead</small>
               </span>
-
               <ChevronDown
                 size={16}
-                className={`profile-chevron ${
-                  menuOpen ? "rotate-chevron" : ""
-                }`}
+                className={`profile-chevron ${menuOpen ? "rotate-chevron" : ""}`}
               />
             </button>
 
@@ -110,7 +93,6 @@ export default function Topbar({
               <div className="topbar-dropdown">
                 <div className="topbar-dropdown-header">
                   <div className="dropdown-avatar">A</div>
-
                   <div>
                     <strong>Admin</strong>
                     <small>Project Lead</small>
@@ -163,10 +145,7 @@ export default function Topbar({
       </header>
 
       {showProfile && (
-        <div
-          className="topbar-modal-backdrop"
-          onClick={() => setShowProfile(false)}
-        >
+        <div className="topbar-modal-backdrop" onClick={() => setShowProfile(false)}>
           <div
             className="topbar-modal"
             role="dialog"
@@ -176,12 +155,7 @@ export default function Topbar({
           >
             <div className="topbar-modal-heading">
               <h3 id="profile-modal-title">Admin Profile</h3>
-
-              <button
-                type="button"
-                aria-label="Close profile"
-                onClick={() => setShowProfile(false)}
-              >
+              <button type="button" aria-label="Close profile" onClick={() => setShowProfile(false)}>
                 <X size={19} />
               </button>
             </div>
@@ -196,7 +170,6 @@ export default function Topbar({
               <span>Role</span>
               <strong>Administrator</strong>
             </div>
-
             <div className="profile-info-row">
               <span>Platform</span>
               <strong>DeploySage AI</strong>
@@ -217,10 +190,7 @@ export default function Topbar({
       )}
 
       {showSignOut && (
-        <div
-          className="topbar-modal-backdrop"
-          onClick={() => setShowSignOut(false)}
-        >
+        <div className="topbar-modal-backdrop" onClick={() => setShowSignOut(false)}>
           <div
             className="topbar-modal"
             role="dialog"
@@ -230,12 +200,7 @@ export default function Topbar({
           >
             <div className="topbar-modal-heading">
               <h3 id="signout-modal-title">Sign Out</h3>
-
-              <button
-                type="button"
-                aria-label="Close sign out dialog"
-                onClick={() => setShowSignOut(false)}
-              >
+              <button type="button" aria-label="Close sign out dialog" onClick={() => setShowSignOut(false)}>
                 <X size={19} />
               </button>
             </div>
@@ -243,25 +208,14 @@ export default function Topbar({
             <div className="signout-message">
               <LogOut size={30} />
               <h3>Are you sure?</h3>
-              <p>
-                Do you really want to sign out of DeploySage AI?
-              </p>
+              <p>Do you really want to sign out of DeploySage AI?</p>
             </div>
 
             <div className="topbar-modal-actions">
-              <button
-                type="button"
-                className="topbar-cancel-button"
-                onClick={() => setShowSignOut(false)}
-              >
+              <button type="button" className="topbar-cancel-button" onClick={() => setShowSignOut(false)}>
                 Cancel
               </button>
-
-              <button
-                type="button"
-                className="topbar-signout-button"
-                onClick={handleSignOut}
-              >
+              <button type="button" className="topbar-signout-button" onClick={handleSignOut}>
                 Yes, Sign Out
               </button>
             </div>

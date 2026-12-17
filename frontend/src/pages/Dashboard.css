@@ -98,8 +98,11 @@
 }
 
 .profile-avatar {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  box-sizing: border-box;
   border-radius: 50%;
   background: #2465a5;
   border: 2px solid #398bd5;
@@ -108,7 +111,8 @@
   place-items: center;
   font-weight: 700;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 12px;
+  padding: 0;
 }
 
 /* REFRESH */
@@ -1176,5 +1180,60 @@
 
   .risk-factors {
     padding: 18px 0 0;
+  }
+}
+
+/* DASHBOARD HEADER — repository, GitHub status and refresh on one row */
+.dashboard-page .dashboard-main-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 38px;
+  margin: 0 0 18px;
+  gap: 12px;
+}
+
+.dashboard-page .dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.dashboard-page .dashboard-refresh-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #245b86;
+  border-radius: 8px;
+  background: #08213a;
+  color: #9bd5ff;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard-page .dashboard-refresh-action:hover:not(:disabled) {
+  background: #103657;
+  border-color: #159bd5;
+}
+
+.dashboard-page .dashboard-refresh-action:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+@media (max-width: 600px) {
+  .dashboard-page .dashboard-main-header,
+  .dashboard-page .dashboard-header-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
   }
 }
