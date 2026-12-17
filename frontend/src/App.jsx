@@ -1,6 +1,6 @@
 ﻿
 import { useEffect, useState } from "react";
-
+import { ToastProvider } from "./components/feedback/ToastProvider";
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
 
@@ -133,8 +133,10 @@ export default function App() {
   }
 
   return (
+  <ToastProvider>
     <div className="app-shell">
-      <Sidebar
+      
+        <Sidebar
         activePage={activePage}
         onNavigate={handleNavigation}
       />
@@ -148,6 +150,8 @@ export default function App() {
 
         {renderPage()}
       </main>
+      
     </div>
-  );
+  </ToastProvider>
+);
 }
