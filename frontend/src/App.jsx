@@ -1,10 +1,12 @@
-﻿import { useEffect, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
 
 import Dashboard from "./pages/Dashboard";
 import Repositories from "./pages/Repositories";
+import Pipelines from "./pages/Pipelines";
 import FailureAnalysis from "./pages/FailureAnalysis";
 import RiskPredictions from "./pages/RiskPredictions";
 import HindsightMemory from "./pages/HindsightMemory";
@@ -16,7 +18,6 @@ import Settings from "./pages/Settings";
 import "./App.css";
 
 export default function App() {
-
   const [activePage, setActivePage] = useState("Dashboard");
   const [isSignedOut, setIsSignedOut] = useState(false);
 
@@ -25,7 +26,6 @@ export default function App() {
   };
 
   useEffect(() => {
-
     const handleCustomNavigation = (event) => {
       if (event.detail) {
         setActivePage(event.detail);
@@ -43,7 +43,6 @@ export default function App() {
         handleCustomNavigation
       );
     };
-
   }, []);
 
   const handleSignOut = () => {
@@ -56,9 +55,7 @@ export default function App() {
   };
 
   const renderPage = () => {
-
     switch (activePage) {
-
       case "Dashboard":
         return (
           <Dashboard
@@ -71,16 +68,7 @@ export default function App() {
         return <Repositories />;
 
       case "Pipelines":
-        return (
-          <section className="page-content">
-            <div className="placeholder-panel">
-              <h2>Pipelines</h2>
-              <p>
-                Pipeline executions and workflow history will appear here.
-              </p>
-            </div>
-          </section>
-        );
+        return <Pipelines />;
 
       case "Failure Analysis":
         return <FailureAnalysis />;
@@ -92,7 +80,9 @@ export default function App() {
         return <HindsightMemory />;
 
       case "Infrastructure":
-        return <Infrastructure />;
+        return (
+          <Infrastructure onNavigate={handleNavigation} />
+        );
 
       case "Approvals & Actions":
         return <ApprovalsActions />;
@@ -101,7 +91,9 @@ export default function App() {
         return <AIAssistant />;
 
       case "Settings":
-        return <Settings />;
+        return (
+          <Settings onThemeChange={handleNavigation} />
+        );
 
       default:
         return (
@@ -116,14 +108,10 @@ export default function App() {
   };
 
   if (isSignedOut) {
-
     return (
       <div className="app-shell signed-out-shell">
-
         <main className="signed-out-content">
-
           <div className="placeholder-panel">
-
             <div className="placeholder-icon">✓</div>
 
             <h2>You have signed out</h2>
@@ -138,26 +126,20 @@ export default function App() {
             >
               Return to Dashboard
             </button>
-
           </div>
-
         </main>
-
       </div>
     );
   }
 
   return (
-
     <div className="app-shell">
-
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigation}
       />
 
       <main className="main-area">
-
         <Topbar
           activePage={activePage}
           onNavigate={handleNavigation}
@@ -165,9 +147,7 @@ export default function App() {
         />
 
         {renderPage()}
-
       </main>
-
     </div>
   );
 }
