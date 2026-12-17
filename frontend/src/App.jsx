@@ -1,38 +1,64 @@
-﻿import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 
 import Sidebar from "./components/layout/Sidebar";
 import Topbar from "./components/layout/Topbar";
 
 import Dashboard from "./pages/Dashboard";
+import Repositories from "./pages/Repositories";
 import FailureAnalysis from "./pages/FailureAnalysis";
 import RiskPredictions from "./pages/RiskPredictions";
 import HindsightMemory from "./pages/HindsightMemory";
+import Infrastructure from "./pages/Infrastructure";
+import ApprovalsActions from "./pages/ApprovalsActions";
+import AIAssistant from "./pages/AIAssistant";
+import Settings from "./pages/Settings";
 
 import "./App.css";
 
 export default function App() {
+
   const [activePage, setActivePage] = useState("Dashboard");
   const [isSignedOut, setIsSignedOut] = useState(false);
 
-  // Handle sidebar and topbar navigation
   const handleNavigation = (page) => {
     setActivePage(page);
   };
 
-  // Handle sign out
+  useEffect(() => {
+
+    const handleCustomNavigation = (event) => {
+      if (event.detail) {
+        setActivePage(event.detail);
+      }
+    };
+
+    window.addEventListener(
+      "deploysage:navigate",
+      handleCustomNavigation
+    );
+
+    return () => {
+      window.removeEventListener(
+        "deploysage:navigate",
+        handleCustomNavigation
+      );
+    };
+
+  }, []);
+
   const handleSignOut = () => {
     setIsSignedOut(true);
   };
 
-  // Return to dashboard
   const handleReturn = () => {
     setIsSignedOut(false);
     setActivePage("Dashboard");
   };
 
-  // Render the selected page
   const renderPage = () => {
+
     switch (activePage) {
+
       case "Dashboard":
         return (
           <Dashboard
@@ -42,16 +68,7 @@ export default function App() {
         );
 
       case "Repositories":
-        return (
-          <section className="page-content">
-            <div className="placeholder-panel">
-              <h2>Repositories</h2>
-              <p>
-                Connected GitHub repositories will appear here.
-              </p>
-            </div>
-          </section>
-        );
+        return <Repositories />;
 
       case "Pipelines":
         return (
@@ -75,40 +92,38 @@ export default function App() {
         return <HindsightMemory />;
 
       case "Infrastructure":
+        return <Infrastructure />;
+
       case "Approvals & Actions":
+        return <ApprovalsActions />;
+
       case "AI Assistant":
+        return <AIAssistant />;
+
       case "Settings":
-        return (
-          <section className="page-content">
-            <div className="placeholder-panel">
-              <h2>{activePage}</h2>
-              <p>
-                This module is currently being developed.
-              </p>
-            </div>
-          </section>
-        );
+        return <Settings />;
 
       default:
         return (
           <section className="page-content">
             <div className="placeholder-panel">
               <h2>{activePage}</h2>
-              <p>
-                This page is currently unavailable.
-              </p>
+              <p>This page is currently unavailable.</p>
             </div>
           </section>
         );
     }
   };
 
-  // Signed-out screen
   if (isSignedOut) {
+
     return (
       <div className="app-shell signed-out-shell">
+
         <main className="signed-out-content">
+
           <div className="placeholder-panel">
+
             <div className="placeholder-icon">✓</div>
 
             <h2>You have signed out</h2>
@@ -123,36 +138,36 @@ export default function App() {
             >
               Return to Dashboard
             </button>
+
           </div>
+
         </main>
+
       </div>
     );
   }
 
-  // Main application layout
   return (
+
     <div className="app-shell">
 
-      {/* Sidebar Navigation */}
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigation}
       />
 
-      {/* Main Content */}
       <main className="main-area">
 
-        {/* Topbar and Admin Dropdown */}
         <Topbar
           activePage={activePage}
           onNavigate={handleNavigation}
           onSignOut={handleSignOut}
         />
 
-        {/* Active Page */}
         {renderPage()}
 
       </main>
+
     </div>
   );
 }
