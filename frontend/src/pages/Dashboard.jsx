@@ -433,27 +433,35 @@ function DeploymentRisk() {
 
       <div className="risk-content">
         <div className="risk-gauge">
-          <svg viewBox="0 0 200 130">
-            <path
-              d="M 30 110 A 70 70 0 0 1 170 110"
-              fill="none"
-              stroke="#16395b"
-              strokeWidth="15"
-              strokeLinecap="round"
-            />
+          <div className="risk-gauge-visual">
+            <svg
+              viewBox="0 0 200 130"
+              className="risk-gauge-svg"
+              role="img"
+              aria-label="Deployment risk score 72 out of 100"
+            >
+              <path
+                d="M 30 110 A 70 70 0 0 1 170 110"
+                fill="none"
+                stroke="#16395b"
+                strokeWidth="13"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 30 110 A 70 70 0 0 1 170 110"
+                fill="none"
+                stroke="#ffab20"
+                strokeWidth="13"
+                strokeLinecap="round"
+                pathLength="100"
+                strokeDasharray="72 100"
+              />
+            </svg>
 
-            <path
-              d="M 30 110 A 70 70 0 0 1 150 48"
-              fill="none"
-              stroke="#ffab20"
-              strokeWidth="15"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <div className="risk-score">
-            <strong>72</strong>
-            <span>/ 100</span>
+            <div className="risk-score">
+              <strong>72</strong>
+              <span>/ 100</span>
+            </div>
           </div>
 
           <span className="risk-level">High</span>
@@ -461,17 +469,14 @@ function DeploymentRisk() {
 
         <div className="risk-factors">
           <h3>Key Factors</h3>
-
           <div>
             <Code2 />
             <span>Similar dependency change (2 times)</span>
           </div>
-
           <div>
             <Clock3 />
             <span>Previous build failures on related updates</span>
           </div>
-
           <div>
             <FlaskConical />
             <span>Test coverage below target (76%)</span>

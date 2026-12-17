@@ -1087,3 +1087,94 @@
     flex-direction: column;
   }
 }
+
+/* =================================
+   DEPLOYMENT RISK GAUGE ALIGNMENT
+================================= */
+
+.risk-content {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  min-height: 175px;
+}
+
+.risk-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 18px;
+  border-right: 1px solid #123b60;
+}
+
+.risk-gauge-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 220px;
+}
+
+.risk-gauge-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.risk-score {
+  position: absolute;
+  top: 59%;
+  left: 50%;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.risk-score strong {
+  color: #f4f8ff;
+  font-size: 31px;
+  line-height: 1;
+}
+
+.risk-score span {
+  color: #d4e3f5;
+  font-size: 12px;
+}
+
+.risk-gauge .risk-level {
+  margin-top: 0;
+  padding: 5px 20px;
+  text-align: center;
+}
+
+.risk-factors {
+  min-width: 0;
+  padding-left: 22px;
+}
+
+@media (max-width: 750px) {
+  .risk-content {
+    grid-template-columns: 1fr;
+  }
+
+  .risk-gauge {
+    border-right: none;
+    border-bottom: 1px solid #123b60;
+    padding: 0 0 18px;
+  }
+
+  .risk-gauge-visual {
+    max-width: 220px;
+  }
+
+  .risk-factors {
+    padding: 18px 0 0;
+  }
+}
