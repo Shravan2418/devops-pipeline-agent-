@@ -1,68 +1,23 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-
-import githubRoutes from "./routes/github.routes.js";
-import webhookRoutes from "./routes/webhook.routes.js";
-
-import pipelineRoutes from "./routes/pipeline.routes.js";
-import failureAnalysisRoutes from "./routes/failure-analysis.routes.js";
+import app from "./app.js";
+import pool from "./config/database.js";
 
 import {
     startWebhookWorker,
     stopWebhookWorker
 } from "./services/webhook/webhook-worker.service.js";
 
-import { pool } from "./config/database.js";
+const PORT = Number(process.env.PORT || 5000);
 
-const app = express();
-const PORT = process.env.PORT || 5000;
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+    throw new Error("Invalid server port configuration.");
+}
 
 let server = null;
 let isShuttingDown = false;
 
-app.use(helmet());
-
-app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173"
-}));
-
-// Webhook routes must receive the raw body.
-// Register BEFORE express.json().
-app.use("/api/webhooks", webhookRoutes);
-
-// Parse JSON for other API requests.
-app.use(express.json({ limit: "1mb" }));
-
-// GitHub integration APIs.
-app.use("/api/github", githubRoutes);
-app.use("/api/pipelines", pipelineRoutes);
-app.use("/api/failure-analysis", failureAnalysisRoutes);
-
-// Health check.
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "DeploySage AI backend is running!",
-        service: "DeploySage AI",
-        timestamp: new Date().toISOString()
-    });
-});
-
-// Root endpoint.
-app.get("/", (req, res) => {
-    res.json({
-        message: "Welcome to DeploySage AI API",
-        version: "1.0.0"
-    });
-});
-
-/**
- * Gracefully shut down the HTTP server,
- * background worker and PostgreSQL pool.
- */
+// Gracefully shut down the application.
 const shutdown = async (signal) => {
     if (isShuttingDown) {
         return;
@@ -86,10 +41,10 @@ const shutdown = async (signal) => {
             });
         }
 
-        // Wait for the worker's current operation to finish.
+        // Wait for the webhook worker to stop.
         await stopWebhookWorker();
 
-        // Close PostgreSQL connections.
+        // Close the shared PostgreSQL pool.
         await pool.end();
 
         console.log("HTTP server stopped.");
@@ -99,28 +54,27 @@ const shutdown = async (signal) => {
 
         process.exitCode = 0;
     } catch (error) {
-        console.error("Shutdown error:", error);
+        console.error("Shutdown error:", error.message);
         process.exitCode = 1;
     }
 };
 
-// Handle terminal interruption and system shutdown.
 process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 
-/**
- * Start the background worker and HTTP server.
- */
+// Start the background worker and HTTP server.
 const startServer = async () => {
-    // Recover stale events and start queue processing.
     await startWebhookWorker();
 
     server = app.listen(PORT, () => {
         console.log("--------------------------------------");
         console.log("DeploySage AI Backend Started");
         console.log(`Server: http://localhost:${PORT}`);
+        console.log("Authentication API: /api/auth");
         console.log("GitHub API: /api/github");
         console.log("Webhook API: /api/webhooks/github");
+        console.log("Pipeline API: /api/pipelines");
+        console.log("Failure Analysis API: /api/failure-analysis");
         console.log("Webhook Worker: RUNNING");
         console.log("--------------------------------------");
     });

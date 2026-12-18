@@ -1,14 +1,11 @@
-﻿import { useState } from "react";
+﻿import {
+  useState } from "react";
 import {
-  ShieldAlert, ShieldCheck, AlertTriangle, Activity,
-  TrendingUp, TrendingDown, Clock3, GitBranch,
-  Search, ChevronRight, Bot, CheckCircle2,
-  AlertCircle, ArrowUpRight
+  ShieldAlert, ShieldCheck, AlertTriangle, Activity, GitBranch, Search, ChevronRight, Bot, CheckCircle2, AlertCircle
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis,
-  YAxis, Tooltip, CartesianGrid, BarChart,
-  Bar
+  YAxis, Tooltip, CartesianGrid
 } from "recharts";
 import "./RiskPredictions.css";
 

@@ -1,10 +1,8 @@
-﻿import "./FailureAnalysis.css";
-import { useState } from "react";
+import "./FailureAnalysis.css";
 import {
-  AlertTriangle, CheckCircle2, Clock3, Activity,
-  Search, Filter, ArrowUpRight, ArrowDownRight,
-  GitBranch, Bot, Terminal, ChevronRight,
-  CircleAlert, RefreshCw, ShieldCheck
+  useState } from "react";
+import {
+  AlertTriangle, CheckCircle2, Clock3, Activity, Search, ArrowUpRight, ArrowDownRight, GitBranch, Bot, Terminal, ChevronRight, CircleAlert, RefreshCw, ShieldCheck
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area,
@@ -299,4 +297,3 @@ export default function FailureAnalysis() {
     </div>
   );
 }
-

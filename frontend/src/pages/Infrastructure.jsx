@@ -1,37 +1,8 @@
 import "./Infrastructure.css";
-import { useMemo, useState } from "react";
 import {
-  Activity,
-  AlertTriangle,
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  Bell,
-  BrainCircuit,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  CircleAlert,
-  Cloud,
-  Code2,
-  Cpu,
-  Database,
-  ExternalLink,
-  FileCode2,
-  GitBranch,
-  HardDrive,
-  Info,
-  Layers,
-  ListFilter,
-  RefreshCw,
-  Search,
-  Server,
-  ShieldCheck,
-  Terminal,
-  Workflow,
-  X,
-  Zap,
+  useMemo, useState } from "react";
+import {
+  Activity, AlertTriangle, ArrowDownRight, ArrowRight, ArrowUpRight, BrainCircuit, Check, CheckCircle2, ChevronDown, Cloud, Code2, Cpu, Database, GitBranch, HardDrive, Info, Layers, ListFilter, RefreshCw, Search, Server, ShieldCheck, Workflow, X, Zap
 } from "lucide-react";
 
 const CHANGE_DATA = [

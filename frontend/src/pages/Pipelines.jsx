@@ -1,37 +1,7 @@
-import { useMemo, useState } from "react";
 import {
-  Activity,
-  AlertTriangle,
-  ArrowRight,
-  BarChart3,
-  BrainCircuit,
-  CalendarDays,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  CircleDot,
-  ClipboardList,
-  Clock3,
-  Code2,
-  Copy,
-  ExternalLink,
-  Eye,
-  FileText,
-  Filter,
-  GitBranch,
-  GitCommitHorizontal,
-  Layers,
-  ListFilter,
-  MoreVertical,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  Server,
-  Timer,
-  Workflow,
-  X,
-  XCircle,
+  useMemo, useState } from "react";
+import {
+  Activity, AlertTriangle, ArrowRight, BarChart3, BrainCircuit, CalendarDays, Check, CheckCircle2, ChevronDown, CircleDot, Clock3, Code2, Copy, ExternalLink, Eye, FileText, Filter, GitBranch, GitCommitHorizontal, Layers, ListFilter, MoreVertical, Play, RefreshCw, RotateCcw, Search, Timer, Workflow, X, XCircle
 } from "lucide-react";
 import {
   Bar,
@@ -306,9 +276,6 @@ export default function Pipelines({ onNavigate }) {
     showNotice.timer = window.setTimeout(() => setNotice(""), 2800);
   };
 
-  const handleRefresh = () => {
-    showNotice("Pipeline data refreshed. Connect the backend for live workflow updates.");
-  };
 
   const handleCopy = async (value) => {
     try {

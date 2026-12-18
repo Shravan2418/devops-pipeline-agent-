@@ -1,7 +1,8 @@
 
-import { useMemo, useState } from "react";
 import {
-  Brain,
+  useMemo,
+  useState } from "react";
+import {
   Search,
   Database,
   Activity,
@@ -13,7 +14,7 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertTriangle,
-  TrendingUp,
+  TrendingUp
 } from "lucide-react";
 import "./HindsightMemory.css";
 

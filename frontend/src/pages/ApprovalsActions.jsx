@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react";
 import {
-  AlertTriangle,
+  useMemo,
+  useState } from "react";
+import {
   ArrowRight,
   Check,
   CheckCircle2,
   Clock3,
   Copy,
-  FileText,
   GitBranch,
   History,
   Layers,
@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Terminal,
   X,
-  Zap,
+  Zap
 } from "lucide-react";
 import "./ApprovalsActions.css";
 
